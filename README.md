@@ -16,10 +16,19 @@ National  Section  District  Name          Points  Location
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 22 or later. To install it from this repository:
+You need [Node.js](https://nodejs.org) 22 or later. To run it without installing anything:
 
 ```console
-npm install --global github:lineville/usta-cli
+npx github:lineville/usta-cli list
+```
+
+To install the `usta-cli` command:
+
+```console
+git clone https://github.com/lineville/usta-cli
+cd usta-cli
+npm install
+npm install --global .
 ```
 
 ## Use
