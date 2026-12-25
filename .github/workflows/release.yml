@@ -1,46 +1,24 @@
-name: 🚀 Release
+name: Release
 
+# Publishes to npm when a GitHub release is published. This uses npm trusted publishing,
+# so there is no token to store: https://docs.npmjs.com/trusted-publishers
 on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
-  release:
+  publish:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          dotnet-version: 7.0.x
-
-      - name: 🔏 Configure Secrets
-        uses: microsoft/variable-substitution@v1 
-        with:
-          files: '**/appsettings.json'
-        env:
-          MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
-      
-      - name: 🧪 Test
-        env:
-          MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
-        run: |
-          dotnet test
-
-      - name: 📦 Build
-        working-directory: ./USTACLI
-        run: dotnet pack -c Release
-
-      - name: 🚀 Publish to Nuget
-        working-directory: ./USTACLI
-        run: dotnet nuget push ./nupkg/*.nupkg -n -k ${{ secrets.NUGET_API_KEY }} -s https://api.nuget.org/v3/index.json
-
-      - name: 🚀 Publish to GitHub
-        working-directory: ./USTACLI
-        run: dotnet nuget push ./nupkg/*.nupkg -n -k ${{ secrets.GITHUB_TOKEN }} -s https://nuget.pkg.github.com/lineville/index.json
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm test
+      - run: npm publish

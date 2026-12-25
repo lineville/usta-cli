@@ -1,0 +1,41 @@
+{
+  "name": "usta-cli",
+  "version": "3.0.0",
+  "description": "Look up USTA NTRP tennis rankings from your terminal",
+  "keywords": [
+    "usta",
+    "tennis",
+    "ntrp",
+    "rankings",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Liam Neville",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lineville/usta-cli.git"
+  },
+  "type": "module",
+  "bin": {
+    "usta-cli": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  }
+}

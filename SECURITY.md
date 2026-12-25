@@ -1,18 +1,5 @@
-# Security Policy
+# Security
 
-## Supported Versions
+Fixes go into the latest version only. To report a problem, use [private vulnerability reporting](https://github.com/lineville/usta-cli/security/advisories/new) rather than a public issue.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.1.x   | :white_check_mark: |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Versions 2.1.2 and earlier, published on NuGet, are no longer supported.

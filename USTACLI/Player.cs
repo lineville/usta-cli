@@ -1,1 +1,0 @@
-public record Player(string Name, string NationalRank, string SectionRank, string DistrictRank, string TotalPoints, string Location);

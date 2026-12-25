@@ -1,70 +1,73 @@
-# USTA CLI 🎾
+# USTA CLI
 
-## [![🚀 Release](https://github.com/lineville/usta-cli/actions/workflows/release.yml/badge.svg)](https://github.com/lineville/usta-cli/actions/workflows/release.yml) [![🧪 CI](https://github.com/lineville/usta-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lineville/usta-cli/actions/workflows/ci.yml) [![🏆 Check Ranking](https://github.com/lineville/usta-cli/actions/workflows/check_rank.yml/badge.svg)](https://github.com/lineville/usta-cli/actions/workflows/check_rank.yml) ![Nuget](https://img.shields.io/nuget/v/usta-cli)
+[![CI](https://github.com/lineville/usta-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/lineville/usta-cli/actions/workflows/ci.yml)
 
-Command Line Tool to view current USTA Tennis rankings for a particular player, or view the current standings by section and NTRP level. This tool is completely free ❤️‍🩹 and distributed via the [nuget package manager](https://www.nuget.org/packages/usta-cli). This tool would not be possible without relying on the work done by [Selenium](https://github.com/SeleniumHQ/selenium) and the [USTA](https://usta.com).
-
-## Requirements
-
-Install [dotnet](https://dotnet.microsoft.com/en-us/download)
-
-## Usage
+Look up [USTA](https://www.usta.com/en/home/play/rankings.html) NTRP tennis rankings from your terminal, by player or by section.
 
 ```console
-dotnet tool install --global usta-cli
-usta-cli <command> [options]
+$ usta-cli list -l 4.0 -g F -f singles -s "New England" -t 3
+New England women's 4.0 singles: 3 of 120 players, published 2026-01-07
+
+National  Section  District  Name          Points  Location
+       4        1         1  Jane Doe       4,870  Boston, MA
+      11        2         2  Ana Example    4,105  Hartford, CT
+      32        3         3  Sam Sample     3,240  Portland, ME
 ```
 
-## Commands
+## Install
 
-### `get [options]`
+You need [Node.js](https://nodejs.org) 22 or later. To install it from this repository:
 
-Gets a player's current ranking
+```console
+npm install --global github:lineville/usta-cli
+```
 
-- `-n | --name ['FIRST LAST']`
-- `-f | --format [SINGLES|DOUBLES]`
-- `-g | --gender [M|F]`
-- `-l | --level [3.0|3.5|4.0|4.5|5.0]`
-- `-s | --section [Eastern|Florida|Hawaii Pacific|Intermountain|Mid-Atlantic|Middle States|Midwest|Missouri Valley|New England|Northern California|Northern|Pacific NW|Southern|Southern California|Southwest|Texas|Unassigned]`
-- `-o | --output [html|json]`
+## Use
 
----
+```console
+usta-cli get  --name "Jane Doe" --level 4.0 --gender F --format singles
+usta-cli list --level 4.5 --gender M --format doubles --section Texas --top 50
+```
 
-### `list [options]`
+| Option | Values |
+| --- | --- |
+| `-n`, `--name` | The player to look up. `get` only. Part of a name works too |
+| `-l`, `--level` | `2.5`, `3.0`, `3.5`, `4.0`, `4.5`, `5.0` |
+| `-g`, `--gender` | `M`, `F` |
+| `-f`, `--format` | `singles`, `doubles` |
+| `-s`, `--section` | A USTA section, such as `"New England"`. Leave it out for the whole country |
+| `-t`, `--top` | How many players to show. `list` only, 20 by default |
+| `--json` | Print JSON, for use in scripts |
 
-Lists the top players in a given section and level
+`usta-cli --help` lists every section. In a terminal, you're asked for any required option you leave out.
 
-- `-f | --format [SINGLES|DOUBLES]`
-- `-g | --gender [M|F]`
-- `-l | --level [3.0|3.5|4.0|4.5|5.0]`
-- `-s | --section [Eastern|Florida|Hawaii Pacific|Intermountain|Mid-Atlantic|Middle States|Midwest|Missouri Valley|New England|Northern California|Northern|Pacific NW|Southern|Southern California|Southwest|Texas|Unassigned]`
-- `-o | --output [html|json]`
-- `-t | --top [20|50|100]`
+If a player isn't ranked in the section you give, `get` looks through the whole country instead.
 
----
+### Weekly check
 
-### `subscribe [options]`
+USTA publishes new lists on Wednesdays. To keep a record of a ranking, add a line like this to your crontab:
 
-Subscribes to weekly email updates for a player's rankings
+```console
+0 18 * * 3 usta-cli get -n "Jane Doe" -l 4.0 -g F -f singles >> ~/ranking.txt 2>&1
+```
 
-- `-n | --name ['FIRST LAST']`
-- `-f | --format [SINGLES|DOUBLES]`
-- `-g | --gender [M|F]`
-- `-l | --level [3.0|3.5|4.0|4.5|5.0]`
-- `-s | --section [Eastern|Florida|Hawaii Pacific|Intermountain|Mid-Atlantic|Middle States|Midwest|Missouri Valley|New England|Northern California|Northern|Pacific NW|Southern|Southern California|Southwest|Texas|Unassigned]`
-- `-o | --output [html|json]`
-- `-e | --email ['youremail@mail.com']`
+## Coming from version 2
 
----
+Version 3 is a rewrite in TypeScript. It reads the same data as the USTA website directly, so it no longer needs .NET or Chrome.
 
-### `unsubscribe [options]`
+- `subscribe` and `unsubscribe` are gone, along with the weekly emails. Use the weekly check above instead.
+- `--output json` is now `--json`, and the JSON has a new shape. `--output html` is gone.
+- `--format DOUBLES` now shows doubles. Version 2 could show singles instead.
+- Version 2 on NuGet no longer gets updates. Remove it with `dotnet tool uninstall --global usta-cli`.
 
-Unsubscribes to weekly email updates for a player's rankings
+## Develop
 
-- `-n | --name ['FIRST LAST']`
-- `-f | --format [SINGLES|DOUBLES]`
-- `-g | --gender [M|F]`
-- `-l | --level [3.0|3.5|4.0|4.5|5.0]`
-- `-s | --section [Eastern|Florida|Hawaii Pacific|Intermountain|Mid-Atlantic|Middle States|Midwest|Missouri Valley|New England|Northern California|Northern|Pacific NW|Southern|Southern California|Southwest|Texas|Unassigned]`
-- `-o | --output [html|json]`
-- `-e | --email ['youremail@mail.com']`
+```console
+npm install
+npm test
+node src/cli.ts list -l 4.0 -g F -f singles
+```
+
+The USTA service isn't documented, so it could change without notice. The code that talks to it is all in `src/usta.ts`.
+
+This project isn't affiliated with the USTA. It's available under the [MIT License](LICENSE.md).

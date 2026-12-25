@@ -1,40 +1,27 @@
-name: 🧪 CI
+name: CI
 
 on:
   workflow_dispatch:
-
   pull_request:
-    branches:
-      - main
-      
   push:
-    branches:
-      - main
+    branches: [main]
 
-env:
-  NAME: Liam Neville
-  FORMAT: SINGLES
-  GENDER: M
-  LEVEL: "4.0"
-  SECTION: New England
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+permissions:
+  contents: read
 
 jobs:
-  # Unit tests
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          dotnet-version: 7.0.x
-
-      - name: 🧪 Test
-        env:
-          MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
-        run: |
-          dotnet test
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: node dist/cli.js --version
